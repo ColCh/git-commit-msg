@@ -418,6 +418,21 @@ describe('main test for git-commit-msg', () => {
       );
     });
 
+    it('should infer context from the destination of a staged rename', () => {
+      const msg = [
+        `# Changes to be committed:`,
+        `#	renamed:    my-project/old/hello-world.jsx -> my-project/components/hello-world.tsx`,
+        `#	modified:   my-project/components/greeter.jsx`,
+        `#`,
+      ].join('\n');
+
+      expect(getContextMessagePart(main(msg))).toEqual(
+        [`# Found 3 contexts`, `#     * components`, `#     * hello-world`, `#     * greeter`].join(
+          '\n',
+        ),
+      );
+    });
+
     it('should not add anything if no changes was staged', () => {
       const msg = [
         `# Changes not staged for commit:`,
