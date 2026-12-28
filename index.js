@@ -261,7 +261,7 @@ const morphs = [
       const parseFilePathReg = new RegExp(
         [
           '#\\s+', // file path should start with comment mark followed by tab symbol
-          '[\\w\\s]+:\\s+', // file change type (add, change, remove...) followed by ":" and space symbols
+          '([\\w\\s]+):\\s+', // file change type
           '(.+)', // actual file path
           '$|\\n', // str end
         ].join(''),
@@ -269,9 +269,12 @@ const morphs = [
       const lines = changedFilesString.split('\n');
       // file paths start with "#" following by tab symbol
       const commentLines = lines.filter((str) => str.startsWith('#	'));
-      const dirtyFiles = commentLines.map(
-        (str) => (str.match(parseFilePathReg) || [])[1] || undefined,
-      );
+      const dirtyFiles = commentLines.map((str) => {
+        const match = str.match(parseFilePathReg);
+        if (!match) return undefined;
+        const [, status, path] = match;
+        return status === 'renamed' ? path.replace(/^.*? -> /, '') : path;
+      });
       const cleanLines = dirtyFiles.filter((x) => x !== undefined);
 
       return cleanLines;
